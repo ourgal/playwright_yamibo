@@ -33,3 +33,17 @@ signin-all:
 	@$(MAKE) tsdm-signin
 	@$(MAKE) tsdm-redpacket
 	@$(MAKE) tuiliz-signin
+
+# Daily unattended run via Windows Task Scheduler. Interactive logon mode on
+# purpose: the specs are --headed and need a desktop session. Hidden so it does
+# not clutter the task list; output goes to signin.log next to run-signin.bat.
+TASK := yamibo-daily-signin
+TASK_TIME := 09:00
+
+schedule:
+	@schtasks /create /tn $(TASK) /tr "$(CURDIR)/run-signin.bat" /sc daily /st $(TASK_TIME) /f
+	@powershell -NoProfile -Command '$$t = Get-ScheduledTask -TaskName $(TASK); $$t.Settings.Hidden = $$true; Set-ScheduledTask -TaskName $(TASK) -Settings $$t.Settings' >/dev/null
+	@echo "scheduled $(TASK) daily at $(TASK_TIME) (hidden)"
+
+unschedule:
+	@schtasks /delete /tn $(TASK) /f
