@@ -47,6 +47,8 @@ Auth and sign-in are separate runs so daily sign-ins never repeat the login flow
 
 `tests/accounts.ts` is the only reader of `accounts.json` (absolute paths via `import.meta.dirname`); it validates entries and exposes `accountsFor(site)`. It is not collected as a test file because it matches neither `*.setup.ts` nor the default spec/test pattern.
 
+`signin-result-logger.ts` is a custom reporter registered in playwright.config.ts. It appends one `[RESULT]` line per finished test (timestamp, spec, account/test, PASS/FAIL/SKIP, first error line) to `signin.log` — the same file `run-signin.bat` fills with raw console output. Auth setups are excluded; retries collapse to the final attempt.
+
 playwright.config.ts defines two projects: `setup` (matches `*.setup.ts`) and `chromium`. Make targets always pin a single file, which is what makes this work: a setup file only matches the `setup` project, a spec only matches `chromium`. Running bare `pnpm exec patchright test` would execute everything at once — don't (it also runs auth and sign-in files concurrently). `fullyParallel: false` keeps accounts within a file sequential so they never log in simultaneously from one IP.
 
 ## Gotchas
